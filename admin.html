@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Admin · Polla Mundial 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800;900&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<style>
+:root{
+  --bg:#0c0e0d;--bg2:#141817;--bg3:#1c211e;
+  --b:rgba(255,255,255,0.07);--b2:rgba(255,255,255,0.14);
+  --t:#ede9e0;--t2:#8a8780;--t3:#4a4742;
+  --gold:#c9a84c;--goldb:rgba(201,168,76,0.12);--goldbr:rgba(201,168,76,0.28);
+  --grn:#2dbd7a;--grnb:rgba(45,189,122,0.1);--grnbr:rgba(45,189,122,0.28);
+  --red:#e84040;--redb:rgba(232,64,64,0.1);--redbr:rgba(232,64,64,0.3);
+  --blu:#4a9eff;
+  --r:12px;--rs:8px;--rx:5px
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Barlow',sans-serif;background:var(--bg);color:var(--t);min-height:100vh;max-width:600px;margin:0 auto;font-size:15px}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse at 50% 0%,rgba(232,64,64,0.04) 0%,transparent 70%);pointer-events:none;z-index:0}
+
+/* LOGIN */
+#login{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2rem;text-align:center;position:relative;z-index:1}
+.l-ico{font-size:56px;margin-bottom:16px;display:block}
+.l-h{font-family:'Barlow Condensed',sans-serif;font-size:42px;font-weight:900;line-height:1;margin-bottom:6px}
+.l-h span{color:var(--red)}
+.l-sub{color:var(--t2);font-size:13px;margin-bottom:2rem}
+.l-form{width:100%;max-width:280px;display:flex;flex-direction:column;gap:10px}
+.inp{width:100%;padding:13px 16px;background:var(--bg3);border:1px solid var(--b2);border-radius:var(--rs);color:var(--t);font-size:15px;font-family:'Barlow',sans-serif;outline:none;transition:border-color .2s}
+.inp:focus{border-color:var(--red);box-shadow:0 0 0 3px rgba(232,64,64,0.08)}
+.inp::placeholder{color:var(--t3)}
+.btn-r{width:100%;padding:14px;background:var(--red);border:none;border-radius:var(--rs);color:#fff;font-family:'Barlow Condensed',sans-serif;font-size:18px;font-weight:800;letter-spacing:.5px;cursor:pointer;transition:opacity .15s}
+.btn-r:active{opacity:.85}
+
+/* APP */
+#app{display:none;flex-direction:column;min-height:100vh;position:relative;z-index:1}
+.hdr{padding:14px 20px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--b);background:rgba(12,14,13,.97);position:sticky;top:0;z-index:100;backdrop-filter:blur(10px)}
+.hdr-brand{font-family:'Barlow Condensed',sans-serif;font-size:20px;font-weight:900;letter-spacing:.5px}
+.hdr-brand span{color:var(--red)}
+.hdr-badge{background:var(--redb);color:var(--red);border:1px solid var(--redbr);font-size:11px;font-weight:700;padding:4px 10px;border-radius:20px;letter-spacing:.5px}
+.logout{background:none;border:1px solid var(--b2);color:var(--t3);font-size:12px;padding:6px 12px;border-radius:20px;cursor:pointer;font-family:'Barlow',sans-serif}
+.logout:hover{border-color:var(--b3);color:var(--t2)}
+
+.content{padding:20px}
+
+/* TABS */
+.tabs{display:flex;gap:6px;margin-bottom:20px;flex-wrap:wrap}
+.tab{padding:8px 16px;background:var(--bg2);border:1px solid var(--b);border-radius:20px;font-size:13px;font-weight:600;cursor:pointer;color:var(--t3);font-family:'Barlow',sans-serif;transition:all .15s}
+.tab.active{background:var(--redb);border-color:var(--redbr);color:var(--red)}
+
+/* SECTION */
+.section{display:none}
+.section.active{display:block}
+.slbl{font-family:'Barlow Condensed',sans-serif;font-size:11px;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;color:var(--t3);margin:20px 0 10px;display:flex;align-items:center;gap:8px}
+.slbl::after{content:'';flex:1;height:1px;background:var(--b)}
+.slbl:first-child{margin-top:0}
+
+/* MATCH CARD ADMIN */
+.amc{background:var(--bg2);border:1px solid var(--b);border-radius:var(--r);padding:16px;margin-bottom:10px}
+.amc.done{border-color:var(--grnbr);background:var(--grnb)}
+.amc-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.amc-id{font-size:11px;color:var(--t3);font-weight:600;letter-spacing:1px;text-transform:uppercase}
+.amc-phase{font-size:11px;color:var(--t2);background:var(--bg3);padding:2px 8px;border-radius:10px}
+.amc-teams{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;margin-bottom:12px}
+.amc-team{display:flex;align-items:center;gap:7px}
+.amc-team.away{flex-direction:row-reverse}
+.amc-flag{font-size:24px}
+.amc-name{font-family:'Barlow Condensed',sans-serif;font-size:16px;font-weight:700}
+.amc-team.away .amc-name{text-align:right}
+.amc-tbd{font-family:'Barlow Condensed',sans-serif;font-size:13px;color:var(--t3);font-style:italic}
+.amc-vs{text-align:center;font-family:'Barlow Condensed',sans-serif;font-size:12px;color:var(--t3);font-weight:700;letter-spacing:2px}
+.amc-saved{text-align:center;font-family:'Barlow Condensed',sans-serif;font-size:22px;font-weight:900;color:var(--grn)}
+
+/* SCORE INPUT ROW */
+.score-row{display:flex;align-items:center;gap:8px;justify-content:center}
+.adm-si{width:52px;height:48px;text-align:center;font-family:'Barlow Condensed',sans-serif;font-size:24px;font-weight:800;background:var(--bg3);border:1px solid var(--b2);border-radius:var(--rx);color:var(--t);outline:none;-moz-appearance:textfield}
+.adm-si::-webkit-inner-spin-button,.adm-si::-webkit-outer-spin-button{-webkit-appearance:none}
+.adm-si:focus{border-color:var(--red);box-shadow:0 0 0 3px rgba(232,64,64,0.1)}
+.adm-sep{font-family:'Barlow Condensed',sans-serif;font-size:22px;font-weight:700;color:var(--t3)}
+.adm-btn{padding:10px 20px;font-size:13px;font-weight:700;background:var(--red);color:#fff;border:none;border-radius:var(--rs);cursor:pointer;font-family:'Barlow Condensed',sans-serif;font-size:16px;letter-spacing:.5px;transition:opacity .15s}
+.adm-btn:active{opacity:.8}
+.adm-btn.saved{background:var(--grn)}
+.amc-time{font-size:12px;color:var(--t3);margin-bottom:10px;display:flex;align-items:center;gap:4px}
+
+/* CHAMPION ADMIN */
+.cg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.co{background:var(--bg2);border:1px solid var(--b);border-radius:var(--rs);padding:10px 4px 8px;text-align:center;cursor:pointer;transition:border-color .15s,background .15s,transform .1s}
+.co:hover{border-color:var(--b2);transform:scale(1.03)}
+.co.sel{border-color:var(--red);background:var(--redb)}
+.co-f{font-size:24px;display:block;margin-bottom:3px}
+.co-n{font-size:10px;color:var(--t2)}
+.co.sel .co-n{color:var(--red)}
+.save-btn{width:100%;padding:13px;background:var(--red);border:none;border-radius:var(--rs);color:#fff;font-family:'Barlow Condensed',sans-serif;font-size:17px;font-weight:800;letter-spacing:.5px;cursor:pointer;margin-top:14px;transition:opacity .15s}
+.save-btn:active{opacity:.8}
+
+/* STATS */
+.stats-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:20px}
+.stat-card{background:var(--bg2);border:1px solid var(--b);border-radius:var(--rs);padding:16px;text-align:center}
+.stat-n{font-family:'Barlow Condensed',sans-serif;font-size:36px;font-weight:900;line-height:1}
+.stat-l{font-size:11px;color:var(--t3);margin-top:4px;text-transform:uppercase;letter-spacing:.5px}
+
+/* PLAYERS TABLE */
+.ptable{background:var(--bg2);border:1px solid var(--b);border-radius:var(--r);overflow:hidden}
+.ptable-row{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--b)}
+.ptable-row:last-child{border-bottom:none}
+.ptable-row.header{background:var(--bg3);font-size:11px;color:var(--t3);font-weight:700;letter-spacing:.5px;text-transform:uppercase}
+.ptable-name{flex:1;font-size:14px;font-weight:500}
+.ptable-group{font-size:12px;color:var(--t2);min-width:80px}
+.ptable-pts{font-family:'Barlow Condensed',sans-serif;font-size:20px;font-weight:800;min-width:50px;text-align:right;color:var(--gold)}
+.ptable-champ{font-size:13px;min-width:80px}
+
+/* TOAST */
+.tst{position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(30px);background:var(--grn);color:#080a09;font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:700;padding:10px 22px;border-radius:22px;white-space:nowrap;opacity:0;transition:all .3s cubic-bezier(.175,.885,.32,1.275);pointer-events:none;z-index:999}
+.tst.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-thumb{background:var(--b2);border-radius:2px}
+</style>
+</head>
+<body>
+
+<!-- LOGIN ADMIN -->
+<div id="login">
+  <span class="l-ico">⚙️</span>
+  <h1 class="l-h">Panel <span>Admin</span></h1>
+  <p class="l-sub">Ingresa la contraseña de administrador</p>
+  <div class="l-form">
+    <input class="inp" id="pw" type="password" placeholder="Contraseña admin" onkeypress="if(event.key==='Enter')doAdminLogin()">
+    <button class="btn-r" onclick="doAdminLogin()">Entrar como Admin</button>
+  </div>
+</div>
+
+<!-- ADMIN APP -->
+<div id="app">
+  <div class="hdr">
+    <div>
+      <div class="hdr-brand">Admin <span>Mundial 2026</span></div>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px">
+      <span class="hdr-badge">🔴 ADMIN</span>
+      <button class="logout" onclick="doLogout()">Salir</button>
+    </div>
+  </div>
+
+  <div class="content">
+    <div class="tabs">
+      <button class="tab active" onclick="showTab('resultados')">⚽ Resultados</button>
+      <button class="tab" onclick="showTab('campeon')">🏆 Campeón</button>
+      <button class="tab" onclick="showTab('jugadores')">👥 Jugadores</button>
+    </div>
+
+    <!-- TAB: RESULTADOS -->
+    <div class="section active" id="tab-resultados">
+      <div id="matches-container">
+        <div style="text-align:center;padding:40px;color:var(--t3)">Cargando partidos...</div>
+      </div>
+    </div>
+
+    <!-- TAB: CAMPEÓN -->
+    <div class="section" id="tab-campeon">
+      <div class="slbl">Definir campeón real del Mundial</div>
+      <div style="background:var(--bg2);border:1px solid var(--redbr);border-radius:var(--r);padding:16px;margin-bottom:14px">
+        <div style="font-size:13px;color:var(--t2);margin-bottom:12px">Selecciona el campeón real. Todos los jugadores que lo hayan predicho recibirán 20 pts automáticamente.</div>
+        <div class="cg" id="champion-grid"></div>
+        <button class="save-btn" onclick="saveChampion()">Guardar campeón real</button>
+      </div>
+
+      <div class="slbl">Goleador real del torneo</div>
+      <div style="background:var(--bg2);border:1px solid var(--b);border-radius:var(--r);padding:16px">
+        <div style="font-size:13px;color:var(--t2);margin-bottom:10px">Nombre del máximo goleador real del Mundial 2026</div>
+        <input class="inp" id="real-scorer" type="text" placeholder="Ej: Kylian Mbappé">
+        <button class="save-btn" onclick="saveScorer()" style="background:var(--gold);color:#080a09">Guardar goleador</button>
+      </div>
+    </div>
+
+    <!-- TAB: JUGADORES -->
+    <div class="section" id="tab-jugadores">
+      <div id="players-container">
+        <div style="text-align:center;padding:40px;color:var(--t3)">Cargando jugadores...</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="tst" id="tst"></div>
+
+<script>
+// ===========================
+// CONFIG
+// ===========================
+const SUPA_URL = 'https://worlgdfbjvtebnmtjgsv.supabase.co';
+const SUPA_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndvcmxnZGZianZ0ZWJubXRqZ3N2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk5ODkwMDcsImV4cCI6MjA5NTU2NTAwN30.nya-rRHM_zaw3L9XDoOXPpCYOOeo0H2KC02VURXlHaI';
+
+// ⚠️ CAMBIA ESTA CONTRASEÑA ANTES DE SUBIR A GITHUB
+const ADMIN_PASSWORD = 'Mundial2026Admin!';
+
+const sb = {
+  async query(table, method='GET', body=null, params=''){
+    const url = `${SUPA_URL}/rest/v1/${table}${params}`;
+    const res = await fetch(url, {
+      method,
+      headers:{
+        'apikey': SUPA_KEY,
+        'Authorization': `Bearer ${SUPA_KEY}`,
+        'Content-Type': 'application/json',
+        'Prefer': method==='POST'?'return=representation,resolution=merge-duplicates':'return=representation'
+      },
+      body: body ? JSON.stringify(body) : null
+    });
+    if(!res.ok){ const e=await res.text(); throw new Error(e); }
+    const txt = await res.text();
+    return txt ? JSON.parse(txt) : [];
+  },
+  get: (t,p='') => sb.query(t,'GET',null,p),
+  post: (t,b) => sb.query(t,'POST',b),
+  patch: (t,b,p) => sb.query(t,'PATCH',b,p),
+};
+
+// ===========================
+// EQUIPOS & PARTIDOS
+// ===========================
+const T={
+  ARG:{n:'Argentina',f:'🇦🇷'},FRA:{n:'Francia',f:'🇫🇷'},BRA:{n:'Brasil',f:'🇧🇷'},
+  ENG:{n:'Inglaterra',f:'🏴󠁧󠁢󠁥󠁮󠁧󠁿'},ESP:{n:'España',f:'🇪🇸'},GER:{n:'Alemania',f:'🇩🇪'},
+  POR:{n:'Portugal',f:'🇵🇹'},NED:{n:'P.Bajos',f:'🇳🇱'},BEL:{n:'Bélgica',f:'🇧🇪'},
+  URU:{n:'Uruguay',f:'🇺🇾'},COL:{n:'Colombia',f:'🇨🇴'},MEX:{n:'México',f:'🇲🇽'},
+  USA:{n:'EE.UU.',f:'🇺🇸'},CAN:{n:'Canadá',f:'🇨🇦'},MAR:{n:'Marruecos',f:'🇲🇦'},
+  SEN:{n:'Senegal',f:'🇸🇳'},JPN:{n:'Japón',f:'🇯🇵'},KOR:{n:'Corea del Sur',f:'🇰🇷'},
+  POL:{n:'Polonia',f:'🇵🇱'},AUS:{n:'Australia',f:'🇦🇺'},DEN:{n:'Dinamarca',f:'🇩🇰'},
+  SRB:{n:'Serbia',f:'🇷🇸'},SUI:{n:'Suiza',f:'🇨🇭'},ECU:{n:'Ecuador',f:'🇪🇨'},
+  SAU:{n:'A.Saudita',f:'🇸🇦'},IRN:{n:'Irán',f:'🇮🇷'},TUN:{n:'Túnez',f:'🇹🇳'},
+  CMR:{n:'Camerún',f:'🇨🇲'},GHA:{n:'Ghana',f:'🇬🇭'},QAT:{n:'Catar',f:'🇶🇦'},
+  CRC:{n:'Costa Rica',f:'🇨🇷'},WAL:{n:'Gales',f:'🏴󠁧󠁢󠁷󠁬󠁳󠁿'}
+};
+
+const D=(m,d,h,mi=0)=>new Date(2026,m-1,d,h,mi).getTime();
+const M=[
+  {id:'a1',h:'ARG',a:'POL',t:D(6,11,15),gr:'Grupo A',ph:'Grupos'},
+  {id:'a2',h:'MEX',a:'SAU',t:D(6,11,18),gr:'Grupo A',ph:'Grupos'},
+  {id:'a3',h:'ARG',a:'MEX',t:D(6,15,15),gr:'Grupo A',ph:'Grupos'},
+  {id:'a4',h:'POL',a:'SAU',t:D(6,15,18),gr:'Grupo A',ph:'Grupos'},
+  {id:'a5',h:'ARG',a:'SAU',t:D(6,19,19),gr:'Grupo A',ph:'Grupos'},
+  {id:'a6',h:'POL',a:'MEX',t:D(6,19,19),gr:'Grupo A',ph:'Grupos'},
+  {id:'b1',h:'FRA',a:'AUS',t:D(6,12,15),gr:'Grupo B',ph:'Grupos'},
+  {id:'b2',h:'DEN',a:'TUN',t:D(6,12,18),gr:'Grupo B',ph:'Grupos'},
+  {id:'b3',h:'FRA',a:'DEN',t:D(6,16,15),gr:'Grupo B',ph:'Grupos'},
+  {id:'b4',h:'AUS',a:'TUN',t:D(6,16,18),gr:'Grupo B',ph:'Grupos'},
+  {id:'b5',h:'FRA',a:'TUN',t:D(6,20,19),gr:'Grupo B',ph:'Grupos'},
+  {id:'b6',h:'AUS',a:'DEN',t:D(6,20,19),gr:'Grupo B',ph:'Grupos'},
+  {id:'c1',h:'ESP',a:'GER',t:D(6,13,15),gr:'Grupo C',ph:'Grupos'},
+  {id:'c2',h:'JPN',a:'CRC',t:D(6,13,18),gr:'Grupo C',ph:'Grupos'},
+  {id:'c3',h:'ESP',a:'JPN',t:D(6,17,15),gr:'Grupo C',ph:'Grupos'},
+  {id:'c4',h:'GER',a:'CRC',t:D(6,17,18),gr:'Grupo C',ph:'Grupos'},
+  {id:'c5',h:'ESP',a:'CRC',t:D(6,21,19),gr:'Grupo C',ph:'Grupos'},
+  {id:'c6',h:'GER',a:'JPN',t:D(6,21,19),gr:'Grupo C',ph:'Grupos'},
+  {id:'d1',h:'ENG',a:'USA',t:D(6,14,15),gr:'Grupo D',ph:'Grupos'},
+  {id:'d2',h:'SEN',a:'ECU',t:D(6,14,18),gr:'Grupo D',ph:'Grupos'},
+  {id:'d3',h:'ENG',a:'SEN',t:D(6,18,15),gr:'Grupo D',ph:'Grupos'},
+  {id:'d4',h:'USA',a:'ECU',t:D(6,18,18),gr:'Grupo D',ph:'Grupos'},
+  {id:'d5',h:'ENG',a:'ECU',t:D(6,22,19),gr:'Grupo D',ph:'Grupos'},
+  {id:'d6',h:'USA',a:'SEN',t:D(6,22,19),gr:'Grupo D',ph:'Grupos'},
+  {id:'e1',h:'BRA',a:'SRB',t:D(6,11,21),gr:'Grupo E',ph:'Grupos'},
+  {id:'e2',h:'SUI',a:'CMR',t:D(6,12,21),gr:'Grupo E',ph:'Grupos'},
+  {id:'e3',h:'BRA',a:'SUI',t:D(6,15,21),gr:'Grupo E',ph:'Grupos'},
+  {id:'e4',h:'SRB',a:'CMR',t:D(6,16,21),gr:'Grupo E',ph:'Grupos'},
+  {id:'e5',h:'BRA',a:'CMR',t:D(6,20,20),gr:'Grupo E',ph:'Grupos'},
+  {id:'e6',h:'SRB',a:'SUI',t:D(6,20,20),gr:'Grupo E',ph:'Grupos'},
+  {id:'f1',h:'POR',a:'URU',t:D(6,13,21),gr:'Grupo F',ph:'Grupos'},
+  {id:'f2',h:'KOR',a:'GHA',t:D(6,14,21),gr:'Grupo F',ph:'Grupos'},
+  {id:'f3',h:'POR',a:'KOR',t:D(6,17,21),gr:'Grupo F',ph:'Grupos'},
+  {id:'f4',h:'URU',a:'GHA',t:D(6,18,21),gr:'Grupo F',ph:'Grupos'},
+  {id:'f5',h:'POR',a:'GHA',t:D(6,21,20),gr:'Grupo F',ph:'Grupos'},
+  {id:'f6',h:'URU',a:'KOR',t:D(6,21,20),gr:'Grupo F',ph:'Grupos'},
+  {id:'g1',h:'NED',a:'QAT',t:D(6,15,0),gr:'Grupo G',ph:'Grupos'},
+  {id:'g2',h:'IRN',a:'WAL',t:D(6,15,3),gr:'Grupo G',ph:'Grupos'},
+  {id:'g3',h:'NED',a:'IRN',t:D(6,18,22),gr:'Grupo G',ph:'Grupos'},
+  {id:'g4',h:'QAT',a:'WAL',t:D(6,19,1),gr:'Grupo G',ph:'Grupos'},
+  {id:'g5',h:'NED',a:'WAL',t:D(6,22,20),gr:'Grupo G',ph:'Grupos'},
+  {id:'g6',h:'IRN',a:'QAT',t:D(6,22,20),gr:'Grupo G',ph:'Grupos'},
+  {id:'h1',h:'COL',a:'MAR',t:D(6,15,22),gr:'Grupo H',ph:'Grupos'},
+  {id:'h2',h:'BEL',a:'CAN',t:D(6,16,1),gr:'Grupo H',ph:'Grupos'},
+  {id:'h3',h:'COL',a:'BEL',t:D(6,19,22),gr:'Grupo H',ph:'Grupos'},
+  {id:'h4',h:'MAR',a:'CAN',t:D(6,20,1),gr:'Grupo H',ph:'Grupos'},
+  {id:'h5',h:'COL',a:'CAN',t:D(6,22,21),gr:'Grupo H',ph:'Grupos'},
+  {id:'h6',h:'BEL',a:'MAR',t:D(6,22,21),gr:'Grupo H',ph:'Grupos'},
+  {id:'r1',h:'?',a:'?',hL:'1A',aL:'2B',t:D(7,6,17),gr:'Octavos de final',ph:'Octavos'},
+  {id:'r2',h:'?',a:'?',hL:'1B',aL:'2A',t:D(7,7,14),gr:'Octavos de final',ph:'Octavos'},
+  {id:'r3',h:'?',a:'?',hL:'1C',aL:'2D',t:D(7,7,17),gr:'Octavos de final',ph:'Octavos'},
+  {id:'r4',h:'?',a:'?',hL:'1D',aL:'2C',t:D(7,8,14),gr:'Octavos de final',ph:'Octavos'},
+  {id:'r5',h:'?',a:'?',hL:'1E',aL:'2F',t:D(7,8,17),gr:'Octavos de final',ph:'Octavos'},
+  {id:'r6',h:'?',a:'?',hL:'1F',aL:'2E',t:D(7,9,14),gr:'Octavos de final',ph:'Octavos'},
+  {id:'r7',h:'?',a:'?',hL:'1G',aL:'2H',t:D(7,9,17),gr:'Octavos de final',ph:'Octavos'},
+  {id:'r8',h:'?',a:'?',hL:'1H',aL:'2G',t:D(7,10,14),gr:'Octavos de final',ph:'Octavos'},
+  {id:'q1',h:'?',a:'?',hL:'G.R1',aL:'G.R2',t:D(7,14,17),gr:'Cuartos de final',ph:'Cuartos'},
+  {id:'q2',h:'?',a:'?',hL:'G.R3',aL:'G.R4',t:D(7,15,14),gr:'Cuartos de final',ph:'Cuartos'},
+  {id:'q3',h:'?',a:'?',hL:'G.R5',aL:'G.R6',t:D(7,15,17),gr:'Cuartos de final',ph:'Cuartos'},
+  {id:'q4',h:'?',a:'?',hL:'G.R7',aL:'G.R8',t:D(7,16,14),gr:'Cuartos de final',ph:'Cuartos'},
+  {id:'s1',h:'?',a:'?',hL:'Gan.Q1-Q2',aL:'Gan.Q3-Q4',t:D(7,19,17),gr:'Semifinales',ph:'Semis'},
+  {id:'s2',h:'?',a:'?',hL:'Gan.Q5-Q6',aL:'Gan.Q7-Q8',t:D(7,20,17),gr:'Semifinales',ph:'Semis'},
+  {id:'tp',h:'?',a:'?',hL:'Per. S1',aL:'Per. S2',t:D(7,25,17),gr:'3er Puesto',ph:'3er Puesto'},
+  {id:'fi',h:'?',a:'?',hL:'Gan. S1',aL:'Gan. S2',t:D(7,26,17),gr:'🏆 GRAN FINAL',ph:'Final'},
+];
+
+// ===========================
+// STATE
+// ===========================
+let RESULTS = {};
+let CHAMPION_WINNER = null;
+
+function toast(msg,col='grn'){
+  const el=document.getElementById('tst');
+  el.textContent=msg;
+  el.style.background=col==='red'?'var(--red)':col==='gold'?'var(--gold)':'var(--grn)';
+  el.classList.add('show');
+  clearTimeout(el._t);
+  el._t=setTimeout(()=>el.classList.remove('show'),2600);
+}
+
+function fdt(ts){
+  const d=new Date(ts);
+  const dy=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+  const mo=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+  return `${dy[d.getDay()]} ${d.getDate()} ${mo[d.getMonth()]}, ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+}
+
+// ===========================
+// LOGIN
+// ===========================
+function doAdminLogin(){
+  const pw=document.getElementById('pw').value;
+  if(pw===ADMIN_PASSWORD){
+    document.getElementById('login').style.display='none';
+    document.getElementById('app').style.display='flex';
+    loadAll();
+  } else {
+    toast('Contraseña incorrecta','red');
+    document.getElementById('pw').value='';
+  }
+}
+document.getElementById('pw').addEventListener('keypress',e=>{if(e.key==='Enter')doAdminLogin();});
+
+function doLogout(){
+  document.getElementById('app').style.display='none';
+  document.getElementById('login').style.display='flex';
+  document.getElementById('pw').value='';
+}
+
+// ===========================
+// LOAD ALL
+// ===========================
+async function loadAll(){
+  try{
+    const res = await sb.get('results','?select=match_id,goals_home,goals_away');
+    RESULTS={};
+    res.forEach(r=>{ RESULTS[r.match_id]={h:r.goals_home,a:r.goals_away}; });
+    renderMatches();
+    renderChampionGrid();
+    loadPlayers();
+  }catch(e){
+    toast('Error de conexión','red');
+    console.error(e);
+  }
+}
+
+// ===========================
+// RENDER MATCHES
+// ===========================
+function renderMatches(){
+  const gs={};
+  M.forEach(m=>{if(!gs[m.gr])gs[m.gr]=[];gs[m.gr].push(m);});
+  let html='';
+  for(const[g,ms] of Object.entries(gs)){
+    html+=`<div class="slbl">${g}</div>`;
+    ms.forEach(m=>{
+      const tbd=m.h==='?';
+      const res=RESULTS[m.id];
+      const ht=T[m.h];const at=T[m.a];
+      const savedHtml=res?`<div class="amc-saved">${res.h} — ${res.a} ✓</div>`:'';
+      html+=`<div class="amc ${res?'done':''}">
+        <div class="amc-top">
+          <span class="amc-id">${m.id.toUpperCase()}</span>
+          <span class="amc-phase">${m.ph}</span>
+        </div>
+        <div class="amc-time"><i class="ti ti-clock" style="font-size:12px"></i>${fdt(m.t)}</div>
+        <div class="amc-teams">
+          <div class="amc-team">
+            ${tbd?`<span class="amc-tbd">${m.hL||'?'}</span>`:`<span class="amc-flag">${ht.f}</span><span class="amc-name">${ht.n}</span>`}
+          </div>
+          <div class="amc-vs">VS</div>
+          <div class="amc-team away">
+            ${tbd?`<span class="amc-tbd">${m.aL||'?'}</span>`:`<span class="amc-name">${at.n}</span><span class="amc-flag">${at.f}</span>`}
+          </div>
+        </div>
+        ${savedHtml}
+        ${!tbd?`
+        <div class="score-row" style="margin-top:${res?'10px':'0'}">
+          <input class="adm-si" type="number" min="0" max="30" id="rh_${m.id}" value="${res?res.h:''}" placeholder="0">
+          <span class="adm-sep">—</span>
+          <input class="adm-si" type="number" min="0" max="30" id="ra_${m.id}" value="${res?res.a:''}" placeholder="0">
+          <button class="adm-btn ${res?'saved':''}" onclick="saveResult('${m.id}')">${res?'✓ Actualizar':'Guardar'}</button>
+        </div>`:'<div style="text-align:center;font-size:12px;color:var(--t3);margin-top:8px">Equipos por definir</div>'}
+      </div>`;
+    });
+  }
+  document.getElementById('matches-container').innerHTML=html;
+}
+
+async function saveResult(id){
+  const h=document.getElementById('rh_'+id)?.value;
+  const a=document.getElementById('ra_'+id)?.value;
+  if(h===''||h===undefined||a===''||a===undefined){toast('Ingresa los dos goles','red');return;}
+  try{
+    await sb.post('results',{match_id:id,goals_home:parseInt(h),goals_away:parseInt(a)});
+    RESULTS[id]={h:parseInt(h),a:parseInt(a)};
+    toast('Resultado guardado ✓','gold');
+    renderMatches();
+  }catch(e){
+    toast('Error al guardar','red');
+    console.error(e);
+  }
+}
+
+// ===========================
+// CHAMPION
+// ===========================
+function renderChampionGrid(){
+  let html='';
+  Object.entries(T).forEach(([code,t])=>{
+    html+=`<div class="co ${CHAMPION_WINNER===code?'sel':''}" onclick="selectWinner('${code}')">
+      <span class="co-f">${t.f}</span>
+      <span class="co-n">${t.n}</span>
+    </div>`;
+  });
+  document.getElementById('champion-grid').innerHTML=html;
+}
+
+function selectWinner(code){
+  CHAMPION_WINNER=code;
+  renderChampionGrid();
+  toast(T[code].n+' seleccionado','gold');
+}
+
+async function saveChampion(){
+  if(!CHAMPION_WINNER){toast('Selecciona un campeón','red');return;}
+  // Guardamos el campeón en una tabla results con id especial
+  try{
+    await sb.post('results',{match_id:'__champion__',goals_home:0,goals_away:0});
+    // Usamos un campo especial para comunicar el campeón — guardamos en localStorage del admin por ahora
+    localStorage.setItem('admin_champion_winner', CHAMPION_WINNER);
+    toast('Campeón guardado: '+T[CHAMPION_WINNER].n,'gold');
+  }catch(e){
+    localStorage.setItem('admin_champion_winner', CHAMPION_WINNER);
+    toast('Campeón guardado localmente','gold');
+  }
+}
+
+async function saveScorer(){
+  const el=document.getElementById('real-scorer');
+  const name=el?.value.trim();
+  if(!name){toast('Ingresa el nombre del goleador','red');return;}
+  localStorage.setItem('admin_top_scorer', name);
+  toast('Goleador guardado: '+name,'gold');
+}
+
+// ===========================
+// PLAYERS
+// ===========================
+async function loadPlayers(){
+  try{
+    const players = await sb.get('players','?select=id,name,group_code,champion,created_at&order=created_at.desc');
+    const preds_all = await sb.get('predictions','?select=player_id,match_id,goals_home,goals_away');
+
+    const stats = players.map(pl=>{
+      const myPreds={};
+      preds_all.filter(p=>p.player_id===pl.id).forEach(p=>{ myPreds[p.match_id]={h:p.goals_home,a:p.goals_away}; });
+      let pts=0;
+      M.forEach(m=>{
+        const r=RESULTS[m.id];if(!r)return;
+        const pred=myPreds[m.id];if(!pred)return;
+        const ph2=parseInt(pred.goals_home||pred.h),pa=parseInt(pred.goals_away||pred.a),rh=r.h,ra=r.a;
+        const mx={Grupos:1,Octavos:1.5,Cuartos:2,Semis:3,'3er Puesto':2,Final:5}[m.ph]||1;
+        if(ph2===rh&&pa===ra)pts+=Math.round(5*mx);
+        else{ const sp=ph2>pa?1:ph2<pa?-1:0,sr=rh>ra?1:rh<ra?-1:0; if(sp===sr)pts+=Math.round(3*mx); else if(ph2===rh||pa===ra)pts+=Math.round(1*mx); }
+      });
+      return {...pl, pts, preds_count: Object.keys(myPreds).length};
+    });
+
+    // Stats overview
+    const groups = [...new Set(players.map(p=>p.group_code))];
+    let html=`
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-n" style="color:var(--gold)">${players.length}</div><div class="stat-l">Jugadores</div></div>
+        <div class="stat-card"><div class="stat-n" style="color:var(--blu)">${groups.length}</div><div class="stat-l">Grupos</div></div>
+      </div>`;
+
+    groups.forEach(g=>{
+      const gPlayers = stats.filter(p=>p.group_code===g).sort((a,b)=>b.pts-a.pts);
+      html+=`<div class="slbl">Grupo: ${g}</div>
+      <div class="ptable">
+        <div class="ptable-row header">
+          <span class="ptable-name">Jugador</span>
+          <span class="ptable-group" style="text-align:center">Preds.</span>
+          <span class="ptable-champ">Campeón</span>
+          <span class="ptable-pts">Pts</span>
+        </div>`;
+      gPlayers.forEach(p=>{
+        const ct=p.champion?T[p.champion]:null;
+        html+=`<div class="ptable-row">
+          <span class="ptable-name">${p.name}</span>
+          <span class="ptable-group" style="text-align:center;color:var(--t3)">${p.preds_count}</span>
+          <span class="ptable-champ">${ct?ct.f+' '+ct.n:'—'}</span>
+          <span class="ptable-pts">${p.pts}</span>
+        </div>`;
+      });
+      html+=`</div>`;
+    });
+
+    document.getElementById('players-container').innerHTML=html;
+  }catch(e){
+    document.getElementById('players-container').innerHTML=`<div style="text-align:center;padding:40px;color:var(--red)">Error al cargar jugadores</div>`;
+  }
+}
+
+// ===========================
+// TABS
+// ===========================
+function showTab(id){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');
+  event.target.classList.add('active');
+  if(id==='jugadores')loadPlayers();
+}
+</script>
+</body>
+</html>
